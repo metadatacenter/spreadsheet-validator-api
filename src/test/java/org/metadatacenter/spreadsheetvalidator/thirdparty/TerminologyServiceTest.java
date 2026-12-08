@@ -100,6 +100,8 @@ class TerminologyServiceTest {
       assertThat(payload.get("limit"), is(500));
       assertThat(payload, not(hasKey("page")));
       assertThat(payload, not(hasKey("pageSize")));
+      assertThat(payload, not(hasKey("parameterObject")));
+      assertThat(payload, hasKey("valueConstraints"));
     }
   }
 

@@ -81,7 +81,7 @@ public class TerminologyService {
     String payloadString = "";
     try {
       var payload = ImmutableMap.of(
-          "parameterObject", ImmutableMap.of("valueConstraints", valueConstraints),
+          "valueConstraints", valueConstraints,
           "limit", limit,
           "offset", offset);
       payloadString = restServiceHandler.writeJsonString(payload);
