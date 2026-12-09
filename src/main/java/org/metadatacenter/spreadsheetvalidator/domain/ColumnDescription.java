@@ -40,10 +40,22 @@ public abstract class ColumnDescription {
                                          @Nonnull @JsonProperty(DESCRIPTION) String columnDescription,
                                          @Nullable @JsonProperty(EXAMPLE) String valueExample,
                                          @Nullable @JsonProperty(REGEX) String regexString,
-                                         @Nonnull @JsonProperty(PERMISSIBLE_VALUES) ImmutableList<PermissibleValue> permissibleValues) {
-    return new AutoValue_ColumnDescription(columnName, columnLabel, valueType, valueSubType, minValue, maxValue,
+                                         @Nonnull @JsonProperty(PERMISSIBLE_VALUES) ImmutableList<PermissibleValue> permissibleValues,
+                                         @Nullable @JsonProperty("constrained") Boolean constrained) {
+    return new AutoValue_ColumnDescription(Boolean.TRUE.equals(constrained) || !permissibleValues.isEmpty(),
+        columnName, columnLabel, valueType, valueSubType, minValue, maxValue,
         isRequiredColumn, columnDescription, valueExample, regexString, permissibleValues);
   }
+
+  /** Compatibility constructor for callers whose nonempty values already establish a constraint. */
+  public static ColumnDescription create(String name, String label, ValueType type, ValueType subType,
+      Number min, Number max, Boolean required, String description, String example, String regex,
+      ImmutableList<PermissibleValue> values) {
+    return create(name, label, type, subType, min, max, required, description, example, regex, values, null);
+  }
+
+  @JsonProperty("constrained")
+  public abstract boolean isConstrained();
 
   @Nonnull
   @JsonProperty(NAME)

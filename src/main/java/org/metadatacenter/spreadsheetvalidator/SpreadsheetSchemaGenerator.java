@@ -119,7 +119,9 @@ public class SpreadsheetSchemaGenerator {
               getDescription(fieldSchema.description()),
               getValueExample(fieldSchema.description()),
               getRegexString(fieldSchema.valueConstraints().get()),
-              getPermissibleValues(fieldSchema.name(), fieldSchema.valueConstraints().get())
+              getPermissibleValues(fieldSchema.name(), fieldSchema.valueConstraints().get()),
+              fieldSchema.valueConstraints().get().isControlledTermValueConstraint()
+                  && fieldSchema.valueConstraints().get().asControlledTermValueConstraints().hasExplicitConstraints()
           ));
     }
 

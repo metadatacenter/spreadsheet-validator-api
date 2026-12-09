@@ -25,14 +25,14 @@ public class PermissibleValueValidator extends InputValueValidator {
                                  @Nonnull ValueContext valueContext,
                                  @Nonnull ValidatorContext validatorContext) {
     var columnDescription = valueContext.getColumnDescription();
-    if (columnDescription.hasPermissibleValues()) {
+    if (columnDescription.isConstrained()) {
       var fieldName = columnDescription.getColumnLabel();
       var label = String.valueOf(value);
       var permissibleValues = columnDescription.getPermissibleValues();
       var permissibleValueLabels = getPermissibleValueLabels(permissibleValues);
       if (Assert.that(label, not(isIgnoreCaseMemberOf(permissibleValueLabels)))) {
-        var similarityChecker = validatorContext.getClosure("similarityChecker");
-        var suggestion = similarityChecker.execute(fieldName, value, permissibleValueLabels);
+        Object suggestion = permissibleValueLabels.isEmpty() ? "No values are permitted by this field’s constraint."
+            : validatorContext.getClosure("similarityChecker").execute(fieldName, value, permissibleValueLabels);
         validatorContext.getValidationResult().add(
             ValidationError.builder()
                 .setColumnName(valueContext.getColumn())
