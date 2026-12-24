@@ -35,7 +35,7 @@ class UrlValidatorTest {
 
   @BeforeAll
   static void startServer() throws IOException {
-    server = HttpServer.create(new InetSocketAddress(0), 0);
+    server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
     port = server.getAddress().getPort();
 
     // Returns 200 OK
@@ -52,35 +52,35 @@ class UrlValidatorTest {
 
     // Redirects (301) to /ok
     server.createContext("/redirect-301", exchange -> {
-      exchange.getResponseHeaders().set("Location", "http://localhost:" + port + "/ok");
+      exchange.getResponseHeaders().set("Location", "http://127.0.0.1:" + port + "/ok");
       exchange.sendResponseHeaders(301, -1);
       exchange.close();
     });
 
     // Redirects (302) to /ok
     server.createContext("/redirect-302", exchange -> {
-      exchange.getResponseHeaders().set("Location", "http://localhost:" + port + "/ok");
+      exchange.getResponseHeaders().set("Location", "http://127.0.0.1:" + port + "/ok");
       exchange.sendResponseHeaders(302, -1);
       exchange.close();
     });
 
     // Redirects (307) to /ok
     server.createContext("/redirect-307", exchange -> {
-      exchange.getResponseHeaders().set("Location", "http://localhost:" + port + "/ok");
+      exchange.getResponseHeaders().set("Location", "http://127.0.0.1:" + port + "/ok");
       exchange.sendResponseHeaders(307, -1);
       exchange.close();
     });
 
     // Redirects (308) to /ok
     server.createContext("/redirect-308", exchange -> {
-      exchange.getResponseHeaders().set("Location", "http://localhost:" + port + "/ok");
+      exchange.getResponseHeaders().set("Location", "http://127.0.0.1:" + port + "/ok");
       exchange.sendResponseHeaders(308, -1);
       exchange.close();
     });
 
     // Redirects to a 404 page
     server.createContext("/redirect-to-404", exchange -> {
-      exchange.getResponseHeaders().set("Location", "http://localhost:" + port + "/not-found");
+      exchange.getResponseHeaders().set("Location", "http://127.0.0.1:" + port + "/not-found");
       exchange.sendResponseHeaders(301, -1);
       exchange.close();
     });
@@ -97,7 +97,7 @@ class UrlValidatorTest {
 
     // Chain redirect: /redirect-chain -> /redirect-301 -> /ok
     server.createContext("/redirect-chain", exchange -> {
-      exchange.getResponseHeaders().set("Location", "http://localhost:" + port + "/redirect-301");
+      exchange.getResponseHeaders().set("Location", "http://127.0.0.1:" + port + "/redirect-301");
       exchange.sendResponseHeaders(302, -1);
       exchange.close();
     });
@@ -127,63 +127,63 @@ class UrlValidatorTest {
   @Test
   void shouldPassForDirectUrl() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/ok", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/ok", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), is(empty()));
   }
 
   @Test
   void shouldFailForNotFoundUrl() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/not-found", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/not-found", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), hasSize(1));
   }
 
   @Test
   void shouldPassForRedirect301() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/redirect-301", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/redirect-301", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), is(empty()));
   }
 
   @Test
   void shouldPassForRedirect302() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/redirect-302", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/redirect-302", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), is(empty()));
   }
 
   @Test
   void shouldPassForRedirect307() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/redirect-307", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/redirect-307", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), is(empty()));
   }
 
   @Test
   void shouldPassForRedirect308() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/redirect-308", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/redirect-308", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), is(empty()));
   }
 
   @Test
   void shouldFailForRedirectToNotFound() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/redirect-to-404", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/redirect-to-404", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), hasSize(1));
   }
 
   @Test
   void shouldPassWhenHeadReturns404ButGetReturns200() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/head-unsupported", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/head-unsupported", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), is(empty()));
   }
 
   @Test
   void shouldPassForChainedRedirects() {
     urlValidator.validateInputValue(
-        "http://localhost:" + port + "/redirect-chain", valueContext, validatorContext);
+        "http://127.0.0.1:" + port + "/redirect-chain", valueContext, validatorContext);
     assertThat(validationResult.getErrorList(), is(empty()));
   }
 
